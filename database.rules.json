@@ -1,0 +1,23 @@
+{
+  "rules": {
+    "libatUrus": {
+      ".read": true,
+      ".write": true
+    },
+    "ruangLuah": {
+      ".read": "auth != null && (auth.token.email == 'GANTI_EMEL_GURU_1' || auth.token.email == 'GANTI_EMEL_GURU_2')",
+      "luahan": {
+        "$id": {
+          ".write": "(!data.exists() && newData.exists()) || (auth != null && (auth.token.email == 'GANTI_EMEL_GURU_1' || auth.token.email == 'GANTI_EMEL_GURU_2'))",
+          ".validate": "newData.hasChildren(['emosi', 'teks', 'cara', 'masa'])",
+          "emosi": { ".validate": "newData.isString() && newData.val().matches(/^(gembira|tenang|penat|risau|sedih|marah|keliru)$/)" },
+          "teks": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000" },
+          "cara": { ".validate": "newData.isString() && newData.val().matches(/^(bakar|belon|hanyut|ronyok)$/)" },
+          "masa": { ".validate": "newData.isNumber() && (newData.val() == now || newData.val() == data.val())" },
+          "disemak": { ".validate": "newData.isBoolean()" },
+          "$lain": { ".validate": false }
+        }
+      }
+    }
+  }
+}

@@ -50,3 +50,27 @@ Dashboard live polling & word cloud sendiri (tanpa Mentimeter/AhaSlides), untuk 
 3. Guru buka pautan di telefon masing-masing, dan paparan akan ikut soalan yang anda pilih di panel Fasilitator
 4. Klik "Seterusnya →" untuk bergerak ke soalan seterusnya; keputusan terkini dipaparkan live
 5. "Reset Sesi Ini" memadam semua respons jika nak guna semula untuk sesi lain
+
+---
+
+# Ruang Luah — ruang luahan emosi pelajar
+
+- `ruang-luah.html` — halaman pelajar: pilih emosi, tulis, pilih animasi lepaskan (Bakar / Belon / Hanyut / Ronyok). Disimpan **tanpa nama** (tiada nama, kelas atau ID peranti).
+- `analisis-emosi.html` — dashboard guru (perlu log masuk): taburan emosi, trend harian, tema/punca, perkataan kerap, luahan "Perlu perhatian" (risiko diri / buli), senarai penuh, eksport CSV.
+- `ruang-luah-data.js` — senarai emosi, kata kunci risiko/buli dan tema. Tambah atau ubah kata kunci di sini.
+- `database.rules.json` — Firebase Rules lengkap (sesi libat urus + Ruang Luah).
+
+## Setup (sekali sahaja)
+1. **Aktifkan log masuk guru:** Firebase Console → Build → **Authentication** → Get started → Sign-in method → **Email/Password** → Enable.
+2. **Cipta akaun guru:** tab **Users** → Add user → masukkan emel & kata laluan guru/kaunselor yang dibenarkan.
+3. **Tutup pendaftaran awam:** Authentication → Settings → User actions → **nyahtanda "Enable create (sign-up)"**, supaya orang lain tak boleh cipta akaun sendiri.
+4. **Rules:** Realtime Database → Rules → tampal isi `database.rules.json`, gantikan `GANTI_EMEL_GURU_1` / `GANTI_EMEL_GURU_2` dengan emel guru (tambah/kurang ikut keperluan) → **Publish**.
+   - Pelajar hanya boleh **menghantar** luahan baharu; tak boleh membaca atau memadam.
+   - Hanya emel guru yang disenaraikan boleh membaca, menanda "sudah disemak" dan memadam.
+5. Kongsi pautan `ruang-luah.html` kepada pelajar (QR code).
+
+## Penting
+- Pelajar dimaklumkan di skrin awal bahawa luahan disimpan tanpa nama dan dibaca oleh cikgu/kaunselor. Jangan ubah notis ini tanpa makluman.
+- Bincang dengan unit kaunseling & pentadbir: siapa membaca data, tindakan bila ada luahan berisiko, dan berapa lama data disimpan. Padam data lama secara berkala (butang Padam dalam dashboard, atau Firebase Console).
+- Pengesanan kata kunci hanya alat bantu: ada luahan berisiko yang tak dikesan, ada yang tersalah tanda. Baca juga senarai penuh.
+- Bila pelajar menulis frasa berisiko, skrin akhir memaparkan talian bantuan: Talian HEAL 15555 (8 pagi–12 malam), Befrienders KL 03-7627 2929 (24 jam), Talian Kasih 15999 (24 jam), 999 untuk kecemasan.

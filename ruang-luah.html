@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruang Luah — MRSM Taiping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="ruang-luah-data.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b2229;--ink:#eaf4f3;--mute:#a9c4c4;--lamp:#ffcf6b;--tint:#3f6f6a;--pw:min(420px,calc(100vw - 72px));--ph:300px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 32px}
+h1{font:800 clamp(30px,5vw,42px)/1.05 Nunito,sans-serif;margin:0 0 6px}
+.lead{margin:0 0 16px;color:var(--mute);max-width:56ch}
+.q{font-weight:800;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;cursor:pointer;
+  font:700 15px Nunito,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);transition:transform .15s,background .2s}
+.chip span{font-size:20px;line-height:1}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c);transform:scale(1.05)}
+.stage{position:relative;height:clamp(470px,62vh,600px);border-radius:22px;overflow:hidden;transition:background 1s;
+  background:radial-gradient(120% 70% at 50% 110%,var(--tint) 0,transparent 60%),linear-gradient(#0f2f3a,#174652 70%,#25595f);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.5;animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1}}
+.anchor{position:absolute;left:50%;top:48%;width:0;height:0;z-index:2}
+.unit{position:absolute;left:0;top:0;width:0;height:0}
+.paper{position:absolute;width:var(--pw);height:var(--ph);left:calc(var(--pw)/-2);top:calc(var(--ph)/-2);--r:0px;
+  background:#fbf8f1 repeating-linear-gradient(transparent 0 31px,#d6e2ea 31px 32px);background-position:0 18px;
+  border-radius:6px;box-shadow:0 22px 44px rgba(0,0,0,.38)}
+.paper::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:1px;background:#f0a39b}
+.paper:focus-within{box-shadow:0 22px 44px rgba(0,0,0,.38),0 0 0 3px var(--lamp)}
+textarea{position:absolute;inset:18px 16px 14px 54px;width:auto;background:none;border:0;resize:none;outline:none;
+  font:700 25px/32px Caveat,cursive;color:#253747}
+textarea::placeholder{color:#9aaab4}
+.count{position:absolute;right:10px;bottom:4px;font-size:12px;color:#9aaab4}
+.paper.burning{-webkit-mask-image:radial-gradient(circle var(--r) at 50% 120%,transparent calc(100% - 2px),#000 100%);
+  mask-image:radial-gradient(circle var(--r) at 50% 120%,transparent calc(100% - 2px),#000 100%)}
+.ember{position:absolute;inset:0;display:none;pointer-events:none;border-radius:6px;
+  background:radial-gradient(circle calc(var(--r) + 30px) at 50% 120%,transparent calc(100% - 30px),#ffe08a calc(100% - 29px),#f26b1d calc(100% - 23px),rgba(70,30,8,.75) calc(100% - 13px),transparent 100%)}
+.burning .ember{display:block}
+.balloon{position:absolute;left:-40px;bottom:30px;width:80px;height:170px;opacity:0;transform-origin:50% 100%}
+.boat{position:absolute;left:-60px;bottom:-14px;width:120px;height:80px;opacity:0}
+.ball{position:absolute;left:-36px;top:-36px;width:72px;height:72px;opacity:0}
+.bin{position:absolute;right:9%;bottom:7%;width:92px;height:116px;opacity:0;z-index:1;transform-origin:50% 100%}
+.wave{position:absolute;left:0;right:0;bottom:0;transform:translateY(110%);
+  background-repeat:repeat-x,no-repeat;background-size:240px 40px,100% 100%;animation:flow 7s linear infinite}
+.wave.back{height:132px;z-index:1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 20 Q30 6 60 20 T120 20 T180 20 T240 20 V40 H0Z' fill='%233a8796'/%3E%3C/svg%3E"),linear-gradient(transparent 39px,#3a8796 39px)}
+.wave.front{height:100px;z-index:3;animation-direction:reverse;animation-duration:5s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 40'%3E%3Cpath d='M0 20 Q30 8 60 20 T120 20 T180 20 T240 20 V40 H0Z' fill='%231f5f6d'/%3E%3C/svg%3E"),linear-gradient(transparent 39px,#1f5f6d 39px)}
+@keyframes flow{to{background-position:240px 0,0 0}}
+.fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+.fx i{position:absolute;border-radius:50%}
+.fx .flame{width:10px;height:10px;background:radial-gradient(#fff6c2,#ff9a2e 55%,transparent 70%)}
+.fx .ash{width:6px;height:4px;border-radius:2px;background:#3b3632}
+.fx b{position:absolute;font:700 30px Caveat,cursive;color:var(--lamp)}
+.layer{position:absolute;inset:0;z-index:8;display:flex;text-align:center;padding:24px;overflow-y:auto;
+  background:rgba(8,28,34,.95);opacity:0;pointer-events:none;transition:opacity .7s}
+.layer.on{opacity:1;pointer-events:auto}
+.layer>div{max-width:440px;margin:auto}
+.layer.alert .breath{display:none}
+.breath{width:100px;height:100px;margin:0 auto 16px;border-radius:50%;border:2px solid var(--lamp);
+  background:radial-gradient(rgba(255,207,107,.25),transparent 70%);animation:br 8s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.35)}}
+.layer h2{font:800 clamp(24px,4vw,32px)/1.15 Nunito,sans-serif;margin:0 0 8px}
+.layer p{margin:0 auto 8px}
+.layer small{display:block;color:var(--mute);font-size:14px;margin:10px auto 16px}
+.help{text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,207,107,.5);border-radius:14px;padding:12px 16px;margin:10px 0 16px}
+.help li{margin:4px 0}.help a{color:var(--lamp);font-weight:800;white-space:nowrap}
+.btn{font:700 16px Nunito,sans-serif;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--lamp);color:#2a2108;cursor:pointer}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.acts button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;cursor:pointer;
+  font:700 16px Nunito,sans-serif;color:var(--ink);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);transition:background .2s,border-color .2s}
+.acts button:hover:not(:disabled){background:rgba(255,207,107,.14);border-color:var(--lamp)}
+.acts button:disabled{opacity:.45;cursor:default}
+.acts svg{width:24px;height:24px;flex:none}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.hint{min-height:24px;margin:10px 2px 0;color:var(--lamp);font-size:15px}
+.note{color:var(--mute);font-size:13px;margin-top:6px}
+@media(max-width:600px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}:root{--ph:270px}}
+@media(prefers-reduced-motion:reduce){.sky i,.wave,.breath{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Ruang Luah</h1>
+  <p class="lead">Tulis apa yang terbuku di hati. Bila dah sedia, pilih cara untuk melepaskannya.</p>
+
+  <p class="q" id="qEmosi">Apa perasaan kamu sekarang?</p>
+  <div class="chips" id="chips" role="group" aria-labelledby="qEmosi"></div>
+
+  <main class="stage" id="stage">
+    <div class="sky" id="sky"></div>
+    <div class="wave back" id="w1"></div>
+    <div class="bin" id="bin"><svg viewBox="0 0 92 116" width="92" height="116"><path d="M6 14 L15 108 Q46 118 77 108 L86 14 Z" fill="#5fa3a8"/><path d="M28 30 L32 104 M46 32 L46 108 M64 30 L60 104" stroke="#3f8287" stroke-width="3" stroke-linecap="round"/><ellipse cx="46" cy="14" rx="40" ry="9" fill="#2b5560"/><ellipse cx="46" cy="14" rx="35" ry="6" fill="#102c33"/></svg></div>
+    <div class="anchor"><div class="unit" id="unit">
+      <div class="balloon" id="balloon"><svg viewBox="0 0 80 170" width="80" height="170"><defs><radialGradient id="bg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffc2b0"/><stop offset=".55" stop-color="#ef5b5b"/><stop offset="1" stop-color="#b3303d"/></radialGradient></defs><path d="M40 100 C36 118 45 130 39 146 S42 162 40 170" stroke="#e9eef0" stroke-width="1.5" fill="none"/><ellipse cx="40" cy="50" rx="36" ry="46" fill="url(#bg)"/><path d="M35 94 L45 94 L42 101 L38 101Z" fill="#b3303d"/><ellipse cx="27" cy="32" rx="7" ry="12" fill="#fff" opacity=".35" transform="rotate(-20 27 32)"/></svg></div>
+      <div class="paper" id="paper"><textarea id="txt" maxlength="2000" aria-label="Tulis luahan kamu" placeholder="Hari ni aku rasa…"></textarea><span class="count" id="count"></span><div class="ember"></div></div>
+      <div class="boat" id="boat"><svg viewBox="0 0 120 80" width="120" height="80"><path d="M58 6 L58 52 L26 52Z" fill="#f4efe4"/><path d="M62 14 L62 52 L90 52Z" fill="#e1d9c8"/><path d="M6 50 L114 50 L96 74 L24 74Z" fill="#fbf8f1"/><path d="M6 50 L60 61 L114 50 L96 74 L24 74Z" fill="#e6dfd0"/></svg></div>
+      <div class="ball" id="ball"><svg viewBox="0 0 80 80" width="72" height="72"><path d="M40 4 L58 9 L72 22 L76 40 L70 58 L56 72 L38 76 L20 70 L8 56 L4 38 L10 20 L24 8Z" fill="#f4f0e6"/><path d="M52 46 L76 40 L70 58 L56 72Z" fill="#000" opacity=".09"/><path d="M8 56 L32 50 L20 70Z" fill="#000" opacity=".11"/><path d="M40 4 L46 26 L72 22 M46 26 L52 46 L76 40 M52 46 L56 72 M52 46 L32 50 L20 70 M32 50 L22 30 L10 20 M22 30 L46 26 M32 50 L8 56" stroke="#cbc2ae" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg></div>
+    </div></div>
+    <div class="wave front" id="w2"></div>
+    <div class="fx" id="fx"></div>
+
+    <div class="layer on" id="notis"><div>
+      <h2>Sebelum mula</h2>
+      <p>Apa yang kamu tulis di sini <strong>disimpan tanpa nama</strong>. Nama, kelas dan peranti kamu tidak direkod.</p>
+      <p>Cikgu dan kaunselor akan membaca luahan untuk memahami perasaan pelajar dan merancang sokongan.</p>
+      <small>Jangan tulis nama kawan atau maklumat peribadi orang lain.</small>
+      <button class="btn" id="faham">Saya faham</button>
+    </div></div>
+
+    <div class="layer" id="done" aria-live="polite"><div>
+      <div class="breath"></div>
+      <h2 id="doneTitle">Sudah dilepaskan.</h2>
+      <p id="aff"></p>
+      <div id="helpBox"></div>
+      <small id="doneNote">Tarik nafas perlahan ikut bulatan. Kalau rasa berat berpanjangan, jumpa kaunselor atau cikgu yang kamu percaya.</small>
+      <button class="btn" id="again">Tulis lagi</button>
+    </div></div>
+  </main>
+
+  <p class="hint" id="hint" aria-live="polite"></p>
+  <nav class="acts" aria-label="Cara melepaskan">
+    <button data-m="bakar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.5 1.5 2 2.5 2C11 7.5 11 5 12 3Z"/></svg>Bakar</button>
+    <button data-m="belon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="9" rx="5.5" ry="6.5"/><path d="M12 15.5c-1 2 1 3 0 5.5"/></svg>Belon</button>
+    <button data-m="hanyut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3v12H6Z M3 15h18l-3 4H6Z"/></svg>Hanyut</button>
+    <button data-m="ronyok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l5 2 3 5-1 6-4 4-5 1-5-3-2-5 1-6 4-3Z M12 3l1 6 7 1 M13 9l1 5-5 2-3 4 M14 14l5 2 M9 16l-6-3"/></svg>Ronyok</button>
+  </nav>
+  <p class="note" id="saveNote">Luahan disimpan tanpa nama untuk dibaca oleh cikgu dan kaunselor.</p>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const stage=$('#stage'),unit=$('#unit'),paper=$('#paper'),txt=$('#txt'),fx=$('#fx'),balloon=$('#balloon'),boat=$('#boat'),
+  ball=$('#ball'),bin=$('#bin'),w1=$('#w1'),w2=$('#w2'),done=$('#done'),aff=$('#aff'),hint=$('#hint'),anchor=$('.anchor'),
+  chips=$('#chips'),helpBox=$('#helpBox'),saveNote=$('#saveNote'),count=$('#count');
+const btns=[...document.querySelectorAll('[data-m]')];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const kata=['Perasaan kamu sah. Terima kasih kerana jujur dengan diri sendiri.','Kamu dah buat langkah yang berani hari ini.',
+  'Tak apa untuk rasa begini. Esok ialah halaman baru.','Kamu tak keseorangan. Ada orang yang sudi mendengar.',
+  'Perlahan-lahan. Kamu sedang buat yang terbaik.','Beban yang diluah jadi lebih ringan.'];
+const kataGembira=['Simpan rasa gembira ni baik-baik. Kongsikan dengan orang sekeliling!','Hari yang baik layak diraikan. Teruskan!'];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const anim=(el,k,o)=>el.animate(k,Object.assign({fill:'forwards'},o)).finished;
+let busy=false,emosi=null;
+
+// Firebase
+let db=null;
+try{ if(typeof firebase!=='undefined'&&typeof firebaseConfig!=='undefined'){ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig); db=firebase.database(); } }catch(e){db=null}
+if(!db)saveNote.textContent='Sambungan ke pangkalan data gagal dimuatkan. Luahan tidak dapat disimpan buat masa ini.';
+
+function simpan(cara){
+  if(!db)return Promise.reject();
+  return db.ref(RL_ROOT).push({emosi,teks:txt.value.trim().slice(0,2000),cara,masa:firebase.database.ServerValue.TIMESTAMP});
+}
+
+$('#sky').innerHTML=Array.from({length:34},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*55}%;animation-delay:${(Math.random()*4).toFixed(2)}s"></i>`).join('');
+chips.innerHTML=EMOSI.map(e=>`<button class="chip" data-e="${e.id}" aria-pressed="false" style="--c:${e.warna}"><span>${e.emoji}</span>${e.label}</button>`).join('');
+chips.addEventListener('click',ev=>{
+  const b=ev.target.closest('.chip');if(!b||busy)return;
+  emosi=b.dataset.e;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));
+  stage.style.setProperty('--tint',EMOSI_MAP[emosi].warna+'99');hint.textContent='';txt.focus();
+});
+$('#faham').addEventListener('click',()=>{$('#notis').classList.remove('on');chips.querySelector('.chip').focus()});
+
+function setBusy(b){busy=b;btns.forEach(x=>x.disabled=b);txt.readOnly=b}
+function fadeText(){count.textContent='';return anim(txt,[{opacity:1},{opacity:0}],{duration:400})}
+function rel(el){const a=el.getBoundingClientRect(),s=stage.getBoundingClientRect();return{x:a.left-s.left,y:a.top-s.top,w:a.width,h:a.height}}
+txt.addEventListener('input',()=>{const n=txt.value.length;count.textContent=n>1700?`${n}/2000`:'';if(txt.value.trim())hint.textContent=''});
+
+function spark(x,y,ash){
+  const d=document.createElement('i');d.className=ash?'ash':'flame';d.style.left=x+'px';d.style.top=y+'px';fx.appendChild(d);
+  const dx=(Math.random()-.5)*(ash?90:30),dy=-(ash?120+Math.random()*170:40+Math.random()*50);
+  d.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},
+    {transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(${ash?.6:.2}) rotate(${ash?Math.random()*360:0}deg)`,opacity:0}],
+    {duration:ash?1800+Math.random()*900:700+Math.random()*400,easing:'cubic-bezier(.2,.6,.4,1)'}).finished.then(()=>d.remove());
+}
+
+const M={
+  async bakar(){
+    count.textContent='';
+    const w=paper.offsetWidth,h=paper.offsetHeight,cx=w/2,cy=h*1.2,r0=h*.18,R=Math.hypot(w/2,cy)+40,dur=3600,p=rel(paper);
+    paper.classList.add('burning');
+    await new Promise(res=>{const t0=performance.now();(function f(now){
+      const k=Math.min(1,Math.max(0,(now-t0)/dur)),r=r0+(R-r0)*Math.pow(k,1.25);
+      paper.style.setProperty('--r',r+'px');
+      for(let n=0;n<3;n++){const dx=(Math.random()-.5)*w;if(r>Math.abs(dx)){const y=cy-Math.sqrt(r*r-dx*dx);if(y>0&&y<h)spark(p.x+cx+dx,p.y+y,Math.random()<.4)}}
+      k<1?requestAnimationFrame(f):res()})(t0)});
+    await wait(1200);
+  },
+  async belon(){
+    fadeText();
+    await anim(paper,[{transform:'none'},{transform:'scale(.92,.5)',offset:.45},{transform:'scale(.3,.22) rotate(-3deg)'}],{duration:900,easing:'cubic-bezier(.5,0,.3,1)'});
+    await anim(balloon,[{opacity:0,transform:'translateY(20px) scale(.6)'},{opacity:1,transform:'none'}],{duration:650,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    await wait(300);
+    const H=stage.offsetHeight,ks=[];
+    for(let i=0;i<=14;i++){const k=i/14;ks.push({transform:`translate(${Math.sin(k*Math.PI*3)*22}px,${-Math.pow(k,1.5)*(H+340)}px) rotate(${Math.sin(k*Math.PI*3+.6)*5}deg)`})}
+    await anim(unit,ks,{duration:4800,easing:'linear'});
+  },
+  async hanyut(){
+    fadeText();
+    anim(w1,[{transform:'translateY(110%)'},{transform:'none'}],{duration:900,easing:'cubic-bezier(.2,.8,.3,1)'});
+    anim(w2,[{transform:'translateY(110%)'},{transform:'none'}],{duration:1000,easing:'cubic-bezier(.2,.8,.3,1)'});
+    await anim(paper,[{transform:'none',opacity:1},{transform:'scale(.6,.4) rotate(2deg)',opacity:1,offset:.55},{transform:'scale(.2)',opacity:0}],{duration:1000,easing:'ease-in'});
+    anim(boat,[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'none'}],{duration:500,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    const S=stage.getBoundingClientRect(),A=anchor.getBoundingClientRect(),dy=S.bottom-96-A.top,dx=S.right-A.left+140;
+    await anim(unit,[{transform:'none'},{transform:`translateY(${dy}px)`}],{duration:1000,easing:'cubic-bezier(.5,0,.5,1.25)'});
+    const ks=[];for(let i=0;i<=20;i++){const k=i/20;ks.push({transform:`translate(${k*dx}px,${dy+Math.sin(k*Math.PI*7)*5}px) rotate(${Math.sin(k*Math.PI*7+1)*4}deg)`})}
+    await anim(unit,ks,{duration:5600,easing:'cubic-bezier(.45,0,.85,1)'});
+  },
+  async ronyok(){
+    fadeText();
+    anim(bin,[{opacity:0,transform:'translateY(40px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.3,1.3,.5,1)'});
+    await Promise.all([
+      anim(paper,[{transform:'none',borderRadius:'6px',opacity:1},{transform:'scale(.85,.75) rotate(3deg) skewX(4deg)',offset:.3},
+        {transform:'scale(.55,.5) rotate(-9deg) skewY(6deg)',borderRadius:'30%',opacity:1,offset:.65},{transform:'scale(.18) rotate(25deg)',borderRadius:'50%',opacity:0}],{duration:1100,easing:'cubic-bezier(.6,0,.4,1)'}),
+      anim(ball,[{opacity:0,transform:'scale(.5) rotate(-40deg)'},{opacity:1,transform:'none'}],{duration:400,delay:780,easing:'cubic-bezier(.3,1.5,.5,1)'})]);
+    await wait(350);
+    const B=bin.getBoundingClientRect(),A=anchor.getBoundingClientRect(),tx=B.left+B.width/2-A.left,ty=B.top+14-A.top,hh=Math.max(ty,0)/2+150,ks=[];
+    for(let i=0;i<=30;i++){const k=i/30;ks.push({transform:`translate(${k*tx}px,${k*ty-4*hh*k*(1-k)}px) rotate(${k*720}deg) scale(${1-k*.25})`})}
+    await anim(unit,ks,{duration:1000,easing:'linear'});
+    await anim(unit,[{transform:`translate(${tx}px,${ty}px) rotate(720deg) scale(.75)`,opacity:1},{transform:`translate(${tx}px,${ty+46}px) rotate(760deg) scale(.6)`,opacity:0}],{duration:320,easing:'ease-in'});
+    bin.animate([{transform:'none'},{transform:'rotate(-7deg)'},{transform:'rotate(5deg)'},{transform:'none'}],{duration:450});
+    const r=rel(bin),s=document.createElement('b');s.textContent='Swish!';s.style.left=(r.x-6)+'px';s.style.top=(r.y-40)+'px';fx.appendChild(s);
+    await anim(s,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none',offset:.3},{opacity:0,transform:'translateY(-24px)'}],{duration:1300});
+  }
+};
+
+function finish(teks,saved){
+  const risiko=rlRisiko(teks).length>0,buli=rlBuli(teks).length>0;
+  const positif=emosi==='gembira'||emosi==='tenang';
+  const senarai=positif&&!risiko&&!buli?kataGembira:kata;
+  aff.textContent=senarai[Math.floor(Math.random()*senarai.length)];
+  $('#doneTitle').textContent=positif&&!risiko?'Terima kasih kerana berkongsi.':'Sudah dilepaskan.';
+  if(risiko){
+    $('#doneTitle').textContent='Terima kasih kerana berani menulis.';
+    aff.textContent='Apa yang kamu rasa sekarang penting, dan kamu tak perlu tanggung seorang diri.';
+    helpBox.innerHTML=`<div class="help"><strong>Tolong bercakap dengan seseorang hari ini:</strong><ul>
+      <li>Kaunselor sekolah, warden atau cikgu yang kamu percaya</li>
+      <li>Talian HEAL <a href="tel:15555">15555</a> (setiap hari, 8 pagi – 12 malam)</li>
+      <li>Befrienders KL <a href="tel:0376272929">03-7627 2929</a> (24 jam)</li>
+      <li>Talian Kasih <a href="tel:15999">15999</a> (24 jam)</li></ul>
+      Kalau kamu dalam bahaya sekarang, beritahu orang dewasa terdekat atau hubungi <a href="tel:999">999</a>.</div>`;
+  }else if(buli){
+    helpBox.innerHTML=`<div class="help">Tiada siapa patut dibuli, diugut atau disakiti. Beritahu warden, kaunselor atau cikgu yang kamu percaya supaya mereka boleh bantu. Talian Kasih <a href="tel:15999">15999</a> (24 jam) juga sedia mendengar.</div>`;
+  }else helpBox.innerHTML='';
+  $('#doneNote').textContent=(saved?'Luahan kamu telah disimpan tanpa nama. ':'Luahan tidak dapat disimpan kerana sambungan terputus. ')+'Tarik nafas perlahan ikut bulatan.';
+  done.classList.toggle('alert',risiko);done.classList.add('on');done.scrollTop=0;$('#again').focus({preventScroll:true});
+}
+
+function reset(){
+  [unit,paper,txt,balloon,boat,ball,bin,w1,w2].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));
+  paper.classList.remove('burning');paper.style.setProperty('--r','0px');fx.innerHTML='';txt.value='';hint.textContent='';count.textContent='';
+  emosi=null;chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));stage.style.removeProperty('--tint');
+  done.classList.remove('on');setBusy(false);chips.querySelector('.chip').focus();
+}
+
+btns.forEach(b=>b.addEventListener('click',async()=>{
+  if(busy)return;
+  if(!emosi){hint.textContent='Pilih dulu perasaan kamu di atas.';chips.animate([{transform:'none'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:320});return}
+  const teks=txt.value.trim();
+  if(!teks){hint.textContent='Tulis sesuatu dulu, walaupun sepatah.';
+    paper.animate([{transform:'none'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-4px)'},{transform:'none'}],{duration:380});txt.focus();return}
+  hint.textContent='';setBusy(true);
+  let saved=false;const p=simpan(b.dataset.m).then(()=>saved=true).catch(()=>saved=false);
+  try{if(reduce.matches)await anim(paper,[{opacity:1},{opacity:0}],{duration:500});else await M[b.dataset.m]()}catch(e){}
+  await Promise.race([p,wait(4000)]);
+  finish(teks,saved);
+}));
+$('#again').addEventListener('click',reset);
+}
+</script>
+</body>
+</html>
